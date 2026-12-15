@@ -66,6 +66,17 @@ export function buildWorld(scene, camera, themeId, farmAccent = null) {
     g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 3;
     g.strokeRect(0, 0, w, h);
     g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
+    if (TH.id === 'christmas') { // snow lying on the ground — cosmetic, never blocks a target
+      g.fillStyle = 'rgba(238,244,248,0.82)';
+      for (let i = 0; i < 26; i++) {
+        const cx = Math.random() * w, cy = Math.random() * h, r = 22 + Math.random() * 70;
+        g.beginPath(); g.ellipse(cx, cy, r, r * (0.4 + Math.random() * 0.4), Math.random() * 3, 0, 7); g.fill();
+      }
+      g.fillStyle = 'rgba(255,255,255,0.55)';
+      for (let i = 0; i < 140; i++) {
+        g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+      }
+    }
     if (TH.id === 'sakura') { // fallen petals baked in
       g.fillStyle = rgba(TH.accent, 0.22);
       for (let i = 0; i < 120; i++) { g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.5, 0, 7); g.fill(); }
@@ -424,6 +435,123 @@ export function buildWorld(scene, camera, themeId, farmAccent = null) {
     });
     inst.instanceMatrix.needsUpdate = true; add(inst);
   }
+  // ---------- christmas dressing ----------
+  // Decorated pines around the perimeter: a trunk, three tiers of foliage and
+  // an unlit garland. Everything is instanced and adds no lights.
+  if (has('christmastrees')) {
+    const trunkI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.22, 1.6, 6),
+      new THREE.MeshLambertMaterial({ color: 0x3b3026 }), 8);
+    const tierI = new THREE.InstancedMesh(new THREE.ConeGeometry(1.5, 3.2, 8),
+      new THREE.MeshLambertMaterial({ color: 0x1f4d36 }), 24);
+    const capI = new THREE.InstancedMesh(new THREE.ConeGeometry(1.52, 3.22, 8),
+      new THREE.MeshLambertMaterial({ color: 0xdfe7ec }), 24);
+    // Pines sit on the perimeter so they never enter the shooting corridor.
+    const treeSpots = [[-33, -8], [33, -9], [-34, -26], [34, -27], [-31, -44], [31, -45], [-24, -58], [24, -59]];
+    treeSpots.forEach(([x, z], i) => {
+      const s = 0.92 + ((i * 31) % 9) / 14;
+      M4.makeTranslation(x, 0.8 * s, z); M4.scale(new THREE.Vector3(s, s, s)); trunkI.setMatrixAt(i, M4);
+      [[2.5, 1.15], [2.0, 0.9], [1.5, 0.65]].forEach(([h, w], tier) => {
+        const y = (h + tier * 1.5) * s;
+        M4.makeTranslation(x, y, z);
+        M4.scale(new THREE.Vector3(s * w, s * w, s * w)); tierI.setMatrixAt(i * 3 + tier, M4);
+        M4.makeTranslation(x, y + 0.22 * s, z);
+        M4.scale(new THREE.Vector3(s * w * 0.82, s * w * 0.82, s * w * 0.82)); capI.setMatrixAt(i * 3 + tier, M4);
+      });
+    });
+    trunkI.instanceMatrix.needsUpdate = true;
+    tierI.instanceMatrix.needsUpdate = true;
+    capI.instanceMatrix.needsUpdate = true;
+    add(trunkI); add(tierI); add(capI);
+  }
+  if (has('garlands')) {
+    // Unlit bulbs spiralling around each pine: one instanced draw, warm tint.
+    const bulbI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 6, 5),
+      new THREE.MeshBasicMaterial({ color: 0xf6d447 }), 8 * 9);
+    const treeSpots = [[-33, -8], [33, -9], [-34, -26], [34, -27], [-31, -44], [31, -45], [-24, -58], [24, -59]];
+    let b = 0;
+    treeSpots.forEach(([x, z], i) => {
+      const s = 0.92 + ((i * 31) % 9) / 14;
+      for (let k = 0; k < 9; k++) {
+        const t = k / 9;
+        const ang = t * Math.PI * 3.4;
+        const rad = (1.15 - t * 0.62) * s;
+        const y = (2.4 + t * 3.1) * s;
+        M4.makeTranslation(x + Math.cos(ang) * rad, y, z + Math.sin(ang) * rad);
+        bulbI.setMatrixAt(b++, M4);
+      }
+    });
+    bulbI.instanceMatrix.needsUpdate = true; add(bulbI);
+  }
+  if (has('gifts')) {
+    // Presents at the foot of the pines: boxes with a contrasting ribbon band.
+    const boxM = new THREE.MeshLambertMaterial({ color: 0xb8395c });
+    const ribbonM = new THREE.MeshLambertMaterial({ color: 0xf6d447 });
+    const treeSpots = [[-33, -8], [33, -9], [-34, -26], [34, -27], [-31, -44], [31, -45], [-24, -58], [24, -59]];
+    let gi = 0;
+    treeSpots.forEach(([x, z], i) => {
+      const n = 3;
+      for (let k = 0; k < n; k++) {
+        const s = 0.42 + ((i * 7 + k * 5) % 6) / 12;
+        const ox = x + Math.cos(i * 1.7 + k * 2.1) * 1.5;
+        const oz = z + Math.sin(i * 1.7 + k * 2.1) * 1.5;
+        const g = new THREE.Group();
+        const box = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), boxM);
+        box.position.y = s / 2; g.add(box);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(s + 0.02, s * 0.22, s + 0.02), ribbonM);
+        band.position.y = s * 0.55; g.add(band);
+        const band2 = new THREE.Mesh(new THREE.BoxGeometry(s * 0.22, s + 0.02, s * 0.22), ribbonM);
+        band2.position.y = s / 2; g.add(band2);
+        g.position.set(ox, 0, oz); g.rotation.y = (i + k) * 0.7;
+        add(g); gi++;
+      }
+    });
+  }
+  if (has('snowcaps')) {
+    // A blanket of snow on top of the crates and props — cosmetic only.
+    const capM = new THREE.MeshLambertMaterial({ color: 0xe6edf2 });
+    const spots = [[-22, -22, 2.2], [-19.5, -22.6, 1.4], [22, -26, 2.0], [24.3, -25.2, 1.2], [-25, -48, 2.4], [25, -50, 2.4]];
+    for (const [x, z, s] of spots) {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(s * 1.04, 0.12, s * 1.04), capM);
+      cap.position.set(x, s + 0.06, z); add(cap);
+    }
+  }
+  // ---------- per-mode decor layouts ----------
+  // Each aim mode gets its own arrangement of decorative blocks so the space
+  // reads differently per mode. These are DECOR ONLY: they are deliberately not
+  // pushed into `occluders`, so they never stop a bullet and never change the
+  // shooting corridor. One group per mode, one visibility toggle per session.
+  const MODE_DECOR = {
+    gridshot: [[-15, -16], [15, -17], [-18, -28], [18, -29], [-16, -40], [16, -41], [-13, -52], [13, -53]],
+    flick:    [[-11, -12], [12, -19], [-16, -25], [9, -32], [-13, -38], [14, -44], [-8, -50], [11, -55]],
+    tracking: [[-8, -12], [8, -13], [-9, -24], [9, -25], [-8, -36], [8, -37], [-9, -48], [9, -49]],
+    bots:     [[-6, -14], [7, -18], [-12, -23], [12, -27], [-5, -33], [6, -37], [-13, -43], [13, -47], [0, -24], [0, -46]],
+  };
+  const modeGroups = {};
+  {
+    const boxM = new THREE.MeshLambertMaterial({ color: 0x59626b });
+    const topM = new THREE.MeshLambertMaterial({ color: 0xe6edf2 }); // snow on top
+    for (const [mode, spots] of Object.entries(MODE_DECOR)) {
+      const g = new THREE.Group();
+      g.visible = false;
+      for (const [x, z] of spots) {
+        const w = 1.5 + ((Math.abs(x) + Math.abs(z)) % 5) * 0.18;
+        const h = 0.9 + ((Math.abs(x * z)) % 4) * 0.22;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w * 0.8), boxM);
+        b.position.set(x, h / 2, z);
+        b.rotation.y = (x + z) * 0.03;
+        g.add(b);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 1.06, 0.1, w * 0.86), topM);
+        cap.position.set(x, h + 0.05, z);
+        cap.rotation.y = b.rotation.y;
+        g.add(cap);
+      }
+      group.add(g);
+      modeGroups[mode] = g;
+    }
+  }
+  const setMode = (mode) => {
+    for (const [m, g] of Object.entries(modeGroups)) g.visible = (m === mode);
+  };
   // lane furniture shared by all themes
   const woodMat = new THREE.MeshLambertMaterial({ color: 0x343a40 });
   [[-6, -20], [6, -21], [0, -25]].forEach(([x, z]) => {
@@ -442,6 +570,7 @@ export function buildWorld(scene, camera, themeId, farmAccent = null) {
 
   return {
     group, occluders,
+    setMode,
     updateJumbo: has('jumbo') ? drawJumbo : () => {},
     pulseKill() {},
     tick() {},

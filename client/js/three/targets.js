@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { spawnIntro } from '../core/gunplay.js';
+import { ORB_PALETTE } from '../data/season.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -17,6 +18,31 @@ export function createTargets(scene) {
     orbMat.emissive.copy(c).multiplyScalar(0.42);
     orbFlash.color.copy(c);
   }
+  // Seasonal palette: a small set of SHARED materials (one per colour), never a
+  // material per orb — the codebase forbids per-spawn allocation. Each orb picks
+  // a colour index at spawn and keeps it for its whole life.
+  const ORB_PALETTE_LOCAL = ORB_PALETTE;
+  const paletteMats = ORB_PALETTE_LOCAL.map(p => new THREE.MeshLambertMaterial({
+    color: new THREE.Color(p.color),
+    emissive: new THREE.Color(p.color).multiplyScalar(0.42),
+    emissiveIntensity: 0.35,
+  }));
+  let paletteOn = false;
+  function setOrbPalette(on) {
+    paletteOn = !!on;
+    for (const t of targets) {
+      if (t.type !== 'orb') continue;
+      if (paletteOn) {
+        const idx = t.paletteIndex ?? (t.paletteIndex = pickPaletteIndex());
+        t.mesh.material = paletteMats[idx];
+        t.glint.material = paletteGlintMats[idx];
+      } else {
+        t.mesh.material = orbMat;
+        t.glint.material = glintMat;
+      }
+    }
+  }
+  const pickPaletteIndex = () => Math.floor(Math.random() * paletteMats.length);
   const bodyMat = new THREE.MeshLambertMaterial({ color: 0x26313a, emissive: 0x090d10, emissiveIntensity: 0.2 });
   const headMat = new THREE.MeshLambertMaterial({ color: 0xf4f1ea, emissive: 0x27303a, emissiveIntensity: 0.2 });
   const visorMat = new THREE.MeshBasicMaterial({ color: 0x07070c });
@@ -44,6 +70,10 @@ export function createTargets(scene) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
   const glintMat = new THREE.SpriteMaterial({ map: glintTex, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
+  // One shared halo material per palette colour — again no per-orb allocation.
+  const paletteGlintMats = ORB_PALETTE.map(p => new THREE.SpriteMaterial({
+    map: glintTex, color: p.glow, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
 
   const targets = [];
   let meshes = [];
@@ -52,9 +82,10 @@ export function createTargets(scene) {
   // hpTier: 100 | 125 | 150. scale: XS head-size .. XL (group-scaled, raycast follows).
   function spawnOrb(p, hpTier, scale = 1) {
     const g = new THREE.Group();
-    const mesh = new THREE.Mesh(orbGeo, orbMat);
+    const paletteIndex = paletteOn ? pickPaletteIndex() : -1;
+    const mesh = new THREE.Mesh(orbGeo, paletteIndex >= 0 ? paletteMats[paletteIndex] : orbMat);
     g.add(mesh);
-    const glint = new THREE.Sprite(glintMat);
+    const glint = new THREE.Sprite(paletteIndex >= 0 ? paletteGlintMats[paletteIndex] : glintMat);
     glint.scale.setScalar(0.24); glint.position.set(0.10, 0.11, 0.20); g.add(glint);
     g.scale.setScalar(scale); g.position.copy(p); scene.add(g);
     const sh = new THREE.Mesh(shadowGeo, shadowMat);
@@ -62,6 +93,7 @@ export function createTargets(scene) {
     sh.scale.setScalar(clamp(1.2 - p.y * 0.08, 0.4, 1) * scale); scene.add(sh);
     const t = { type: 'orb', group: g, shadow: sh, meshes: [mesh], hp: hpTier, maxHp: hpTier,
       spawnT: performance.now(), alive: true, baseY: p.y, ax: p.x, az: p.z, orbScale: scale,
+      paletteIndex, mesh, glint,
       strafeR: 1.0 + Math.random() * 0.5, strafeSp: 1.2 + Math.random() * 0.8,
       phase: Math.random() * 6.28 };
     mesh.userData = { t, part: 'orb' };
@@ -126,5 +158,5 @@ export function createTargets(scene) {
       }
     }
   }
-  return { targets, meshes: () => meshes, spawnOrb, spawnBot, remove, clear, idle, setHpBar, setOrbScaleAll, setOrbColor, orbFlash, orbMat };
+  return { targets, meshes: () => meshes, spawnOrb, spawnBot, remove, clear, idle, setHpBar, setOrbScaleAll, setOrbColor, setOrbPalette, orbFlash, orbMat };
 }

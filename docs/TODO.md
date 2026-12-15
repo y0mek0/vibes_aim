@@ -2,16 +2,19 @@
 
 > Active backlog. One line per item, with stage number and acceptance criterion. Move to CHANGELOG only when actually done and verified.
 
-## Stage 11.15 — Seasonal map dressing and audio (PLANNED — 2026-12-15)
+## Stage 11.15 — Seasonal map dressing and menu music (DONE — 2026-12-15)
 
-- [ ] Answer the open design questions for the holiday layer before any code is written. → 24 questions sent; awaiting answers.
-- [ ] Add a Christmas/holiday scenery theme entry in `client/js/data/themes.js` + the `extras` flags it needs in `client/js/three/world.js`. → theme selectable in the Display settings dropdown; `tests/themes.test.mjs` allow-lists updated and passing.
-- [ ] Add falling snow as one `THREE.Points` draw driven by `W.tick(dt)`, no new lights, no per-frame allocation. → visible in-game, no console errors, FPS unchanged at 1920×1080.
-- [ ] Add a Christmas tree as an instanced prop reusing the `snowpines` pattern. → prop visible, disposed on theme switch, no leaks.
-- [ ] Reposition map blocks/props by editing the `spots` arrays in `world.js` without touching gameplay spawn logic. → spawn corridors and occluders unchanged; verified in all four modes.
-- [ ] Give orbs a shared multi-color palette with emissive glow. → per-spawn allocation rule respected; farm-ticker accent precedence decided by the answer set.
-- [ ] Ship a self-hosted Christmas music track, started on first user gesture, tied to the existing volume slider. → file under `client/`, Vercel rewrite for the new asset folder, no third-party player/ads, plays in production.
-- [ ] Verify the full suite and browser behaviour before commit. → `npm.cmd test` exit 0; browser check at 1920×1080 and mobile; zero console errors.
+- [x] Answer the open design questions for the holiday layer before any code is written. → answered on 2026-12-15: temporary until 12 January 2027, named Christmas, snow lies rather than falls, trees with garlands and presents, decor-only block shifts organised per mode, eight random classic orb colours, Christmas over the ticker accent, bots unchanged, menu-only music with its own slider and toggle, on by default, order music → orbs → the rest.
+- [x] Add a Christmas scenery theme entry in `client/js/data/themes.js` + the `extras` flags it needs in `client/js/three/world.js`. → `christmas` theme selectable in the Display dropdown; `tests/themes.test.mjs` allow-lists updated and passing.
+- [x] Lay snow on the ground instead of animating a snowfall. → baked into the floor texture for the Christmas theme only; cosmetic, never affects target visibility; no per-frame work.
+- [x] Add decorated pines with garlands and presents. → eight instanced pines around the perimeter, unlit bulbs, boxes with ribbon bands; disposed on theme switch.
+- [x] Give the space a different decor layout per mode. → `MODE_DECOR` groups toggled by `W.setMode(mode)`; not occluders, so bullets and the shooting corridor are unchanged.
+- [x] Give orbs a shared multi-color palette with emissive glow. → eight shared materials, random index per orb, no per-spawn allocation; Christmas wins over the ticker accent while the season is open.
+- [x] Ship self-hosted holiday music tied to the Audio settings. → six tracks under `client/audio/`, one fetched at a time, no third-party player/ads/trackers, CC BY credit line in the settings pane, Vercel rewrite for `/audio/:path*`.
+- [x] Gate the seasonal layer on the 12 January 2027 window. → `seasonActive()` in `client/js/data/season.js`; after the window the theme leaves the dropdown and the orbs return to the ticker accent.
+- [x] Verify the full suite and browser behaviour before commit. → `npm.cmd test` exit 0 (35 suites); browser at 1440×900 shows ten themes and six tracks with no page errors; `python tests/visual_smoke.py` exit 0.
+- [ ] Decide how the 5.7 MB of audio is tracked in Git. → Git LFS vs inline is still undecided; must be settled before the push.
+- [ ] Deploy to production and confirm the audio folder is served. → not deployed; local only until the user approves.
 
 ## Stage 11.14 — Separate Updates archive (DONE — 2026-11-13)
 

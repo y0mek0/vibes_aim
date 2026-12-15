@@ -96,6 +96,19 @@ Stages are small, each ends with evidence in `CHANGELOG.md` and (when relevant) 
 
 **Per-mode layout — technical note:** today there is ONE world built at boot and rebuilt only when the theme changes; the four modes share it and differ only in spawn logic. Rebuilding the world on every session start would cause a visible hitch. The recommended approach is to build decor/block groups tagged by mode and toggle `.visible` when a session starts — no rebuild, no hitch, and it keeps `disposeWorld` intact.
 
+**Delivered (2026-12-15, local — not committed yet):**
+
+- `client/js/fx/music.js` — a self-hosted playlist of six holiday tracks. Only one track is fetched at a time (`src` swap, `preload="metadata"`), so page load stays light. No player embed, no ads, no trackers. CC BY 3.0 tracks show their credit line in the Audio settings pane.
+- `client/js/data/season.js` — pure-data seasonal window (`CHRISTMAS_UNTIL = 2027-01-12`), the eight-colour orb palette, and `seasonActive()`. After the window the Christmas theme drops out of the Display dropdown, the orbs return to the farm-ticker accent, and the festive scenery is never built.
+- `client/js/three/targets.js` — orb palette as eight SHARED materials; each orb picks a colour index at spawn and keeps it. Christmas wins over the ticker accent while the season is open. No per-spawn allocation.
+- `client/js/three/world.js` — `Christmas` scenery: snow lying on the floor, eight decorated perimeter pines with unlit garlands, presents at their bases, snow caps on crates. Per-mode decor layouts live in `MODE_DECOR` and are toggled through `W.setMode(mode)`; they are deliberately NOT occluders, so bullets and the shooting corridor are unchanged.
+- `client/js/game.js` — season gating, orb palette activation, per-mode decor switch, music wiring, and a track picker plus credit line in the Audio settings pane.
+- `client/audio/` — six holiday tracks, ~5.7 MB total, all self-hosted and licensed for reuse (one Public domain recording, five CC BY 3.0).
+
+**Verification:** `npm.cmd test` → exit 0 with 35 suites passing; `node tests/season.test.mjs` and `node tests/music.test.mjs` pass; `tests/themes.test.mjs` extended for the tenth theme and the four new extras; `tests/imports.test.mjs` covers the new modules. Browser check at 1440×900: the Display dropdown lists ten themes including Christmas, the Audio pane lists six tracks with a correct credit line, and the only console errors are refused connections to the API port that is not running in that session.
+
+**Open item:** the 5.7 MB of audio in `client/audio/` is binary content in Git. Decide before pushing whether to use Git LFS or keep the files inline.
+
 ### Stage 11.14 — Separate Updates archive (DONE — 2026-11-13)
 
 **Goal:** replace the Updates modal with a dedicated, simple history page; preserve repository timestamps as dates only.

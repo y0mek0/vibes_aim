@@ -57,6 +57,13 @@ export const THEMES = [
     floor: '#3d3b38', wall: '#353330', side: '#2b2a28', ceil: null,
     accent: '#f6d447', glow: '#f6d447', lane: '#d8d8d8',
     sky: 'pink', extras: ['blossom', 'torii', 'lights', 'jumbo', 'woodcrates', 'stripes', 'petals'] },
+  // Seasonal theme — live until 12 January 2027 (see client/js/data/season.js).
+  { id: 'christmas', name: 'Christmas', desc: 'Snow-covered holiday range with lit pines.',
+    indoor: false, bg: '#161d26', fog: ['#2f3945', 40, 100],
+    hemi: ['#e8ecef', '#3b444d', 1.45], dir: ['#f6d447', 1.1],
+    floor: '#5a6067', wall: '#39424b', side: '#2d353d', ceil: null,
+    accent: '#f6d447', glow: '#f6d447', lane: '#d8d8d8',
+    sky: 'snow', extras: ['mountains', 'sun', 'clouds', 'christmastrees', 'garlands', 'gifts', 'snowcaps', 'jumbo', 'frostcrates', 'stripes'] },
 ];
 
 export const themeById = id => THEMES.find(t => t.id === id) || THEMES[0];

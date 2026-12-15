@@ -8,7 +8,7 @@ const ok = (label, cond, extra = '') => {
   else console.log(`ok   ${label}`);
 };
 
-ok('nine themes', THEMES.length === 9, `got ${THEMES.length}`);
+ok('ten themes', THEMES.length === 10, `got ${THEMES.length}`);
 ok('unique ids', new Set(THEMES.map(t => t.id)).size === THEMES.length);
 for (const t of THEMES) {
   const err = validateTheme(t);
@@ -18,7 +18,7 @@ const SKIES = ['none', 'day', 'snow', 'dusk', 'garden', 'stars', 'pink'];
 const EXTRA = ['pillars', 'racks', 'jumbo', 'sign', 'shafts', 'crates', 'mountains', 'sun', 'clouds',
   'cypress', 'woodcrates', 'stripes', 'snowpines', 'icespikes', 'frostcrates', 'lowsun', 'lights',
   'bamboo', 'lanterns', 'fireflies', 'stonecrates', 'earth', 'grayhills', 'techcrates', 'portholes',
-  'rays', 'blossom', 'torii', 'petals'];
+  'rays', 'blossom', 'torii', 'petals', 'christmastrees', 'garlands', 'gifts', 'snowcaps'];
 for (const t of THEMES) {
   ok(`${t.id} known sky`, SKIES.includes(t.sky));
   for (const e of t.extras) ok(`${t.id} known extra ${e}`, EXTRA.includes(e));

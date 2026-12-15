@@ -21,9 +21,11 @@ import { createStats, createKillfeed } from './core/stats.js?v=20261116-2';
 import { enhanceCombos, syncCombos } from './ui/combo.js?v=20261013-4';
 import { freshCrosshair, migrateCrosshair, buildCode, parseCode, PRESET_COLORS } from './core/crosshair.js?v=20261013-4';
 import { audio } from './fx/audio.js?v=20261013-4';
-import { buildWorld, disposeWorld } from './three/world.js?v=20261108-3';
-import { THEMES } from './data/themes.js?v=20261013-4';
-import { createTargets } from './three/targets.js?v=20261108-1';
+import { music, TRACKS } from './fx/music.js?v=20261215-1';
+import { seasonActive, CHRISTMAS_THEME_ID } from './data/season.js?v=20261215-1';
+import { buildWorld, disposeWorld } from './three/world.js?v=20261215-1';
+import { THEMES } from './data/themes.js?v=20261215-1';
+import { createTargets } from './three/targets.js?v=20261215-1';
 import { createEffects } from './three/effects.js?v=20261108-1';
 import { getActiveTicker, setActiveTicker, waitForAimRewards } from './aim-bridge.js?v=20261108-1';
 import {
@@ -44,7 +46,7 @@ const armorHp = () => PLAYER_HP;
 // Default loadout: sidearm in slot 2 (free USP), slot 1 empty until the
 // player buys something. Legacy settings (slot1: 'vandal' / slot2:
 // 'classic') get remapped through resolveGunId on first read.
-const DEFAULTS = { sens: 0.4, scope: 1.0, volume: 0.5, scale: '1', slot1: null, slot2: 'usp', sessionDuration: 60,
+const DEFAULTS = { sens: 0.4, scope: 1.0, volume: 0.5, musicVol: 0.35, musicOn: true, musicTrack: 0, scale: '1', slot1: null, slot2: 'usp', sessionDuration: 60,
   // Default to infinite mag so the player never has to think about
   // reloading mid-session. They can switch to manual in Display.
   reload: 'off', trackDiff: 'medium', dist: 'standard', orbMove: 'drift', orbSize: 'm', theme: 'protocol',
@@ -93,9 +95,14 @@ export function boot() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(71, 1, 0.05, 200);
   const initialFarmColor = farmTickerColor(getActiveTicker());
+  // The seasonal layer is live until 12 January 2027. After that the theme
+  // disappears from the dropdown and the orbs go back to the ticker accent.
+  const SEASON = seasonActive();
+  if (!SEASON && settings.theme === CHRISTMAS_THEME_ID) settings.theme = 'protocol';
   let W = buildWorld(scene, camera, settings.theme, { accent: initialFarmColor, glow: initialFarmColor }); // live handles: jumbotron, kill flash, occluders
   const T = createTargets(scene);
   T.setOrbColor(initialFarmColor);
+  if (SEASON) T.setOrbPalette(true);
   const FX = createEffects(scene, camera, T.orbFlash, T.orbMat);
   FX.setAccentColor(initialFarmColor);
   let appliedFarmTicker = null;
@@ -108,6 +115,7 @@ export function boot() {
     if (appliedFarmTicker === active) return;
     const color = farmTickerColor(active);
     T.setOrbColor(color);
+    if (SEASON) T.setOrbPalette(true); // Christmas wins over the ticker accent for now
     FX.setAccentColor(color);
     disposeWorld(scene, W);
     W = buildWorld(scene, camera, settings.theme, { accent: color, glow: color });
@@ -515,9 +523,23 @@ export function boot() {
     return T.spawnBot(p, armorHp());
   }
 
+  // ---------- menu music ----------
+  // One self-hosted loop. It plays in the menu, stops when a session starts,
+  // and comes back when the player returns. Browser autoplay policy means the
+  // track actually becomes audible on the first pointer/key/touch gesture.
+  function startMusic() {
+    if (settings.musicOn === false) return;
+    music.setVolume(settings.musicVol);
+    music.start(settings.musicTrack | 0);
+  }
+  function stopMusic() { music.stop(); }
+
   // ---------- flow ----------
   function startGame(m) {
     mode = m;
+    // Each mode gets its own decorative block layout — decor only, it never
+    // stops a bullet and never changes the shooting corridor.
+    W.setMode?.(m);
     runStartTicker = getActiveTicker();
     runStartBalances = { ...(window.store?.state?.balances || {}) };
     runStartStable = Number(window.store?.state?.player?.stable) || 0;
@@ -537,6 +559,7 @@ export function boot() {
     $('menu').classList.remove('open'); $('results').classList.remove('open'); $('pause').classList.remove('open'); toggleBuy(false);
     document.body.classList.add('playing'); document.body.classList.remove('paused');
     $('countdown').style.display = 'flex'; cdT = 1.4; state = COUNT;
+    stopMusic(); // music is a menu track — the range goes quiet while you play
     const sf = $('startfade'); // smooth reveal: cover cut, fade out (also masks any first-frame hitch)
     if (sf) {
       sf.style.transition = 'none';
@@ -742,6 +765,7 @@ export function boot() {
     document.body.classList.remove('playing', 'paused');
     $('pause').classList.remove('open'); $('results').classList.remove('open'); $('countdown').style.display = 'none';
     $('menu').classList.add('open'); renderMenuStats();
+    startMusic(); // menu music comes back with the menu
   }
   function doPause() {
     state = PAUSED; document.body.classList.add('paused'); document.body.classList.remove('playing');
@@ -1208,17 +1232,49 @@ export function boot() {
   function initUI() {
     $('s-sens').value = settings.sens; $('s-scope').value = settings.scope;
     $('s-vol').value = settings.volume; $('s-scale').value = settings.scale;
+    $('s-music-on').checked = settings.musicOn !== false;
+    $('s-music-vol').value = settings.musicVol;
     $('s-reload').value = settings.reload; $('s-track').value = settings.trackDiff;
     $('s-dist').value = settings.dist;
     const themeSel = $('s-theme');
     themeSel.innerHTML = '';
-    THEMES.forEach(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; o.title = t.desc; themeSel.appendChild(o); });
+    // The Christmas theme only exists while the seasonal window is open.
+    THEMES.filter(t => SEASON || t.id !== CHRISTMAS_THEME_ID).forEach(t => {
+      const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; o.title = t.desc; themeSel.append(o);
+    });
     themeSel.value = settings.theme;
+    // Music playlist: pick a track and read its credit line.
+    const trackSel = $('s-music-track');
+    trackSel.innerHTML = '';
+    TRACKS.forEach((t, i) => {
+      const o = document.createElement('option');
+      o.value = String(i); o.textContent = t.title; o.title = `${t.artist} — ${t.license}`;
+      trackSel.append(o);
+    });
+    trackSel.value = String(Math.min(settings.musicTrack | 0, TRACKS.length - 1));
+    const credit = $('s-music-credit');
+    if (credit) {
+      const t = TRACKS[Number(trackSel.value)] || TRACKS[0];
+      credit.textContent = `Music: ${t.title} — ${t.artist} (${t.license}).`;
+    }
+    trackSel.addEventListener('change', e => {
+      settings.musicTrack = parseInt(e.target.value, 10) || 0; saveSettings();
+      music.select(settings.musicTrack);
+      const t = TRACKS[settings.musicTrack] || TRACKS[0];
+      if (credit) credit.textContent = `Music: ${t.title} — ${t.artist} (${t.license}).`;
+    });
     $('s-orbmove').value = settings.orbMove; $('s-orbsize').value = settings.orbSize;
     audio.vol = settings.volume;
     $('s-sens').addEventListener('change', e => { settings.sens = clamp(parseFloat(e.target.value) || 0.4, 0.01, 10); saveSettings(); });
     $('s-scope').addEventListener('change', e => { settings.scope = clamp(parseFloat(e.target.value) || 1, 0.1, 2); saveSettings(); });
     $('s-vol').addEventListener('input', e => { settings.volume = parseFloat(e.target.value); audio.vol = settings.volume; saveSettings(); });
+    $('s-music-on').addEventListener('change', e => {
+      settings.musicOn = !!e.target.checked; saveSettings();
+      if (settings.musicOn) startMusic(); else stopMusic();
+    });
+    $('s-music-vol').addEventListener('input', e => {
+      settings.musicVol = parseFloat(e.target.value); music.setVolume(settings.musicVol); saveSettings();
+    });
     $('s-scale').addEventListener('change', e => { settings.scale = e.target.value; saveSettings(); applySize(); });
     $('s-reload').addEventListener('change', e => { settings.reload = e.target.value; saveSettings(); });
     $('s-track').addEventListener('change', e => { settings.trackDiff = e.target.value; saveSettings(); });
@@ -1480,6 +1536,7 @@ export function boot() {
     if (document.fonts && document.fonts.load) { document.fonts.load('90px Anton'); document.fonts.load('700 40px Barlow'); }
   } catch (e) {}
   addEventListener('pointerdown', () => audio.unlock(), { once: true }); // menu click unlocks audio early
+  startMusic(); // menu music: starts right after the page loads
   requestAnimationFrame(loop);
   window.VLT = { start: startGame, gun: () => gun.id, setGun: id => buyGun(id), slot: n => switchSlot(n), state: () => state, stats: () => stats.raw, end: endGame };
 }

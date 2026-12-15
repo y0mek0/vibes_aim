@@ -39,6 +39,7 @@
     { "source": "/js/:path*", "destination": "/client/js/:path*" },
     { "source": "/src/:path*", "destination": "/client/src/:path*" },
     { "source": "/img/:path*", "destination": "/client/img/:path*" },
+    { "source": "/audio/:path*", "destination": "/client/audio/:path*" },
     { "source": "/vendor/:path*", "destination": "/client/vendor/:path*" },
     { "source": "/favicon.svg", "destination": "/client/favicon.svg" },
     { "source": "/favicon.ico", "destination": "/client/favicon.ico" },

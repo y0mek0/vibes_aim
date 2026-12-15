@@ -535,6 +535,30 @@
 
 - v3 thresholds are integrated draft calibration. They still require real player score distributions and may be revised under a new version; no earned rank is silently rewritten.
 
+## Stage 11.15 — Seasonal map dressing and menu music (2026-12-15)
+
+- Added a self-hosted holiday playlist at `client/audio/` (six tracks, ~5.7 MB): one Public domain recording (The Merry Bells of Speyer, Stellar Brass / US Air Force Band) and five CC BY 3.0 tracks (Noel, We Wish You a Merry Christmas, Jingle Bells, Ice Cold, Winter). No player embed, no ads, no trackers; the CC BY credit line is shown in the Audio settings pane.
+- Added `client/js/fx/music.js`: menu-only playback, one track fetched at a time (`src` swap, `preload="metadata"`), a track picker, separate music volume, and an on/off toggle. Autoplay policy is respected — the track becomes audible on the first user gesture.
+- Added `client/js/data/season.js`: the seasonal window ends 12 January 2027, the eight-colour orb palette, and `seasonActive()`. After the window the Christmas theme leaves the dropdown and the orbs return to the farm-ticker accent.
+- Added the `Christmas` scenery theme: snow lying on the floor, eight decorated perimeter pines with unlit garlands, presents at their bases, and snow caps on crates.
+- Gave the orbs eight classic Christmas colours, random per orb, with a shared-material palette so no material is allocated per spawn.
+- Added per-mode decorative block layouts. They are decor only — not occluders — so bullets and the shooting corridor are unchanged. Switching modes toggles visibility instead of rebuilding the world.
+- Wired the season into the game: theme dropdown filtering, orb palette activation, per-mode decor switch, and the music settings.
+
+### Evidence
+
+- `npm.cmd test` → exit 0; 35 suites report ALL PASS.
+- `node tests/season.test.mjs` → ALL PASS (41 checks).
+- `node tests/music.test.mjs` → ALL PASS (48 checks).
+- `node tests/themes.test.mjs` → ALL PASS with the tenth theme and four new extras allowed.
+- `node --check` on `game.js`, `music.js`, `season.js`, `world.js`, `targets.js` → exit 0.
+- Browser at 1440×900: Display dropdown lists ten themes including Christmas; Audio pane lists six tracks with the credit line `Music: The Merry Bells of Speyer — Stellar Brass — US Air Force Band (Public domain).`; no page errors. The only console errors are refused connections to the API port, which is not running in that session.
+- `python tests/visual_smoke.py` → exit 0.
+
+### Open item
+
+- The 5.7 MB of audio is binary content tracked in Git. Whether to move it to Git LFS is still undecided.
+
 ## Stage 11.14 — Separate Updates archive (2026-11-13)
 
 - Replaced the three-item Updates modal with a separate `client/updates.html` page. The dashboard Updates button is hidden; the page remains available through its direct route.
