@@ -22,3 +22,4 @@ client/js/privy-wallet.bundle.js -whitespace
 *.jpeg     binary
 *.gif      binary
 *.ico      binary
+*.mp3      binary

@@ -11,7 +11,10 @@ export function buildWorld(scene, camera, themeId, farmAccent = null) {
   const base = themeById(themeId);
   // Keep the selected scenery's geometry and base lighting intact. Only the
   // existing accent/glow surfaces follow the active farm ticker.
-  const TH = { ...base,
+  // The seasonal theme opts out: its whole point is the festive palette, and a
+  // ticker-tinted sun and crate strips read as a bug, not as theming.
+  const seasonal = base.id === 'christmas';
+  const TH = seasonal ? { ...base } : { ...base,
     accent: farmAccent?.accent || base.accent,
     glow: farmAccent?.glow || base.glow,
   };
@@ -67,13 +70,21 @@ export function buildWorld(scene, camera, themeId, farmAccent = null) {
     g.strokeRect(0, 0, w, h);
     g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
     if (TH.id === 'christmas') { // snow lying on the ground — cosmetic, never blocks a target
-      g.fillStyle = 'rgba(238,244,248,0.82)';
-      for (let i = 0; i < 26; i++) {
-        const cx = Math.random() * w, cy = Math.random() * h, r = 22 + Math.random() * 70;
-        g.beginPath(); g.ellipse(cx, cy, r, r * (0.4 + Math.random() * 0.4), Math.random() * 3, 0, 7); g.fill();
+      // A dusted-over floor, not a spotlight pattern: a light wash plus very
+      // soft patches. Hard bright blobs read as pooled light.
+      g.fillStyle = 'rgba(226,234,241,0.28)';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 40; i++) {
+        const cx = Math.random() * w, cy = Math.random() * h, r = 26 + Math.random() * 70;
+        const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+        gr.addColorStop(0, 'rgba(236,242,247,0.22)');
+        gr.addColorStop(0.6, 'rgba(236,242,247,0.1)');
+        gr.addColorStop(1, 'rgba(236,242,247,0)');
+        g.fillStyle = gr;
+        g.beginPath(); g.ellipse(cx, cy, r, r * (0.45 + Math.random() * 0.4), Math.random() * 3, 0, 7); g.fill();
       }
-      g.fillStyle = 'rgba(255,255,255,0.55)';
-      for (let i = 0; i < 140; i++) {
+      g.fillStyle = 'rgba(255,255,255,0.22)';
+      for (let i = 0; i < 200; i++) {
         g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
       }
     }

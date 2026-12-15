@@ -23,7 +23,7 @@ import { freshCrosshair, migrateCrosshair, buildCode, parseCode, PRESET_COLORS }
 import { audio } from './fx/audio.js?v=20261013-4';
 import { music, TRACKS } from './fx/music.js?v=20261215-1';
 import { seasonActive, CHRISTMAS_THEME_ID } from './data/season.js?v=20261215-1';
-import { buildWorld, disposeWorld } from './three/world.js?v=20261215-1';
+import { buildWorld, disposeWorld } from './three/world.js?v=20261215-3';
 import { THEMES } from './data/themes.js?v=20261215-1';
 import { createTargets } from './three/targets.js?v=20261215-1';
 import { createEffects } from './three/effects.js?v=20261108-1';
