@@ -78,6 +78,24 @@ Stages are small, each ends with evidence in `CHANGELOG.md` and (when relevant) 
 
 **Hard constraints already in the code:** Lambert/Basic materials only, no new lights (glow = unlit `MeshBasicMaterial`), instanced repeats, zero per-frame allocation, `disposeWorld` must dispose everything a theme adds.
 
+**Decisions taken (2026-12-15):**
+
+- Seasonal layer is **temporary**: present until 12 January 2027, then it goes away.
+- The theme is named **Christmas**.
+- Snow **lies** on the ground — it does not fall. No per-frame snow particles.
+- Snow is cosmetic only; it must not affect target visibility or gameplay.
+- Trees: **several decorated ones around the perimeter**, with garlands. Gifts at their bases.
+- Map blocks: **decor only**, moved noticeably, and the space is organised **differently per mode**.
+- Orbs: **8 classic Christmas colours**, random per orb, slightly glowing. Christmas wins over the farm-ticker accent for now ("Christmas everywhere").
+- Bots keep their current look for now.
+- Music: **menu only**, separate volume slider in Settings, toggle + mute, **on by default**.
+- Build order: **music → orbs → everything else** (snow, trees, blocks).
+- Work stays local until it is approved; no deploy before that.
+
+**Music research (verified):** the Mafia II track the user has in mind is a copyrighted commercial recording (Bobby Helms — "Jingle Bells Rock", Mafia II OST). Shipping it inside a game is a licensing problem, not a formality. License-clean options exist and are free for commercial use: **Pixabay** (Pixabay Content License — free use in games, no attribution required) and **Freesound CC0** tracks. Both are self-hostable with no player embed, no ads, no trackers.
+
+**Per-mode layout — technical note:** today there is ONE world built at boot and rebuilt only when the theme changes; the four modes share it and differ only in spawn logic. Rebuilding the world on every session start would cause a visible hitch. The recommended approach is to build decor/block groups tagged by mode and toggle `.visible` when a session starts — no rebuild, no hitch, and it keeps `disposeWorld` intact.
+
 ### Stage 11.14 — Separate Updates archive (DONE — 2026-11-13)
 
 **Goal:** replace the Updates modal with a dedicated, simple history page; preserve repository timestamps as dates only.
