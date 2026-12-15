@@ -52,6 +52,32 @@ Stages are small, each ends with evidence in `CHANGELOG.md` and (when relevant) 
 
 ## Active stage
 
+### Stage 11.15 — Seasonal map dressing and audio (PLANNED — questions open, 2026-12-15)
+
+**Goal:** add a Christmas / holiday layer to the arena and a music track, without breaking gameplay, performance rules, or the existing farm-ticker theming.
+
+**Reference material studied:** "40 Best Tools For Vibe Coding Games: The Complete Guide" (Meta Alchemist, X). Useful for this project:
+
+- *Pick one tool per stage, not one of everything.* AIM2STOCK is already a single-pipeline build: Three.js 0.160 (CDN importmap) for 3D, plain ES modules served as static files, GitHub for version control, Vercel for shipping. No new engine, no bundler, no asset pipeline.
+- *AI hook categories.* Tools are useful when they expose an MCP, bake in an AI feature, or are scriptable/CLI-driven. For this project that matters only where an agent can edit files directly — which is the whole codebase already, since it is source-controlled ES modules.
+- *Assets are the expensive part.* Meshy/Scenario/Blender exist to generate 3D/2D art. AIM2STOCK deliberately has **zero binary art assets**: every texture is generated at runtime with `CanvasTexture` in `client/js/three/world.js`. Adding a 3D-model workflow would be a regression in both bundle size and perf, not an upgrade.
+- *Audio.* FMOD/Wwise are heavyweight middleware; Suno/AI music is for soundtrack drafts. For a browser game the cheap path is a self-hosted audio file played through a plain `<audio>` element, gated behind the existing volume slider — the project already has a procedural WebAudio engine (`client/js/fx/audio.js`) for SFX.
+- *Version control that survives big assets.* Git LFS matters only if large binaries are committed. A single compressed music file is small enough to avoid LFS.
+- *Ship where the players are.* itch.io is the natural low-friction distribution channel for a browser game; Steam/Epic require paid accounts and builds.
+
+**What the current codebase allows (verified by reading the source):**
+
+| Idea | Where it lives | Difficulty |
+|---|---|---|
+| New scenery look | `client/js/data/themes.js` is pure data; `client/js/three/world.js` interprets it | Low — a theme entry plus optional `extras` flags |
+| Reposition map blocks | crates/trees/props are fixed `spots` arrays in `world.js` | Low |
+| Falling snow / animated decor | `W.tick(dt)` runs every frame and currently does nothing | Low — one `THREE.Points` draw, in-place buffer updates, no new lights |
+| Christmas tree | new `extras` flag + instanced cones/trunk, same pattern as `snowpines` | Low |
+| Multi-colored glowing orbs | `client/js/three/targets.js` uses ONE shared orb material | Medium — needs a small palette of shared materials; the active farm ticker accent currently overrides orb color, so precedence must be decided |
+| Christmas music | no audio assets today; WebAudio SFX only | Low–Medium — needs a self-hosted file, a Vercel rewrite for a new asset folder, and start-on-gesture |
+
+**Hard constraints already in the code:** Lambert/Basic materials only, no new lights (glow = unlit `MeshBasicMaterial`), instanced repeats, zero per-frame allocation, `disposeWorld` must dispose everything a theme adds.
+
 ### Stage 11.14 — Separate Updates archive (DONE — 2026-11-13)
 
 **Goal:** replace the Updates modal with a dedicated, simple history page; preserve repository timestamps as dates only.

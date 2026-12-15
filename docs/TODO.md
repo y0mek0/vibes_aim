@@ -2,6 +2,17 @@
 
 > Active backlog. One line per item, with stage number and acceptance criterion. Move to CHANGELOG only when actually done and verified.
 
+## Stage 11.15 — Seasonal map dressing and audio (PLANNED — 2026-12-15)
+
+- [ ] Answer the open design questions for the holiday layer before any code is written. → 24 questions sent; awaiting answers.
+- [ ] Add a Christmas/holiday scenery theme entry in `client/js/data/themes.js` + the `extras` flags it needs in `client/js/three/world.js`. → theme selectable in the Display settings dropdown; `tests/themes.test.mjs` allow-lists updated and passing.
+- [ ] Add falling snow as one `THREE.Points` draw driven by `W.tick(dt)`, no new lights, no per-frame allocation. → visible in-game, no console errors, FPS unchanged at 1920×1080.
+- [ ] Add a Christmas tree as an instanced prop reusing the `snowpines` pattern. → prop visible, disposed on theme switch, no leaks.
+- [ ] Reposition map blocks/props by editing the `spots` arrays in `world.js` without touching gameplay spawn logic. → spawn corridors and occluders unchanged; verified in all four modes.
+- [ ] Give orbs a shared multi-color palette with emissive glow. → per-spawn allocation rule respected; farm-ticker accent precedence decided by the answer set.
+- [ ] Ship a self-hosted Christmas music track, started on first user gesture, tied to the existing volume slider. → file under `client/`, Vercel rewrite for the new asset folder, no third-party player/ads, plays in production.
+- [ ] Verify the full suite and browser behaviour before commit. → `npm.cmd test` exit 0; browser check at 1920×1080 and mobile; zero console errors.
+
 ## Stage 11.14 — Separate Updates archive (DONE — 2026-11-13)
 
 - [x] Replace the Updates modal with a separate, simple player-facing page.
