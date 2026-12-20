@@ -69,8 +69,28 @@ async function getMe(sessionToken) {
   return api.get('/auth/me', { headers: { Authorization: `Bearer ${sessionToken}` } });
 }
 
+// The Privy wallet SDK is a 5.9 MB bundle. Loading it up front blocked the
+// first paint for over a second, so it is fetched on demand: only the sign-in
+// click ever needs it. The script tag is injected once and awaited.
+let privyLoading = null;
+function loadPrivySdk() {
+  if (window.aim2stockPrivy) return Promise.resolve(window.aim2stockPrivy);
+  if (privyLoading) return privyLoading;
+  privyLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'js/privy-wallet.bundle.js?v=20261022-4';
+    s.async = true;
+    s.onload = () => (window.aim2stockPrivy
+      ? resolve(window.aim2stockPrivy)
+      : reject(new Error('Privy SDK loaded without exposing the provider')));
+    s.onerror = () => reject(new Error('Privy SDK failed to load'));
+    document.head.append(s);
+  });
+  return privyLoading;
+}
+
 async function signInWithPrivy() {
-  const provider = window.aim2stockPrivy;
+  const provider = await loadPrivySdk();
   if (!provider || typeof provider.authenticate !== 'function') {
     throw new Error('Privy authentication is not ready yet');
   }

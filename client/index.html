@@ -9,16 +9,13 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <!-- Privy exposes Google and wallet login in one provider-managed modal. -->
 <meta name="privy-app-id" content="cmvjfaic700j30gl5hcbs0z0d">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css?v=20261215-1">
 <link rel="stylesheet" href="css/upstream.css?v=20261023-8">
 <link rel="stylesheet" href="css/style.css?v=20261215-1">
 <script type="importmap">
 {"imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "lightweight-charts":"https://cdn.jsdelivr.net/npm/lightweight-charts@5.2.1/dist/lightweight-charts.standalone.production.js"
+  "three":"/vendor/three.module.js?v=20261215-1",
+  "lightweight-charts":"/vendor/lightweight-charts.js?v=20261215-1"
 }}
 </script>
 </head>
@@ -376,7 +373,7 @@
   } catch (_) { /* no-op in browsers that lack these APIs */ }
 </script>
 <script type="module" src="src/bootstrap.js?v=20261108-1"></script>
-<script type="module" src="js/auth.js?v=20261022-5"></script>
+<script type="module" src="js/auth.js?v=20261215-1"></script>
 <!-- aim2stock bridge (auto-registers the aim-bridge and boots the server-availability check) -->
 <script type="module" src="js/aim-bridge.js?v=20261108-1"></script>
 <script type="module" src="js/chart.js?v=20261104-1"></script>
@@ -386,7 +383,6 @@
 <script type="module" src="js/missions.js?v=20261104-2"></script>
 <!-- aim2stock A2S holding matrix -->
 <div id="privy-wallet-root" hidden></div>
-<script src="js/privy-wallet.bundle.js?v=20261022-4"></script>
 <script type="module" src="js/holding.js?v=20261022-4"></script>
 <script type="module" src="js/main.js?v=20261215-1"></script>
 <script type="module">

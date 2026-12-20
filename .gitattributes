@@ -16,6 +16,10 @@
 # Generated third-party SDK bundle retains legal ASCII-art whitespace.
 client/js/privy-wallet.bundle.js -whitespace
 
+# Vendored upstream libraries keep their own formatting; never rewrite them.
+client/vendor/three.module.js -whitespace
+client/vendor/lightweight-charts.js -whitespace
+
 # Binary assets (keep gitattributes sane for them).
 *.png      binary
 *.jpg      binary
@@ -23,3 +27,4 @@ client/js/privy-wallet.bundle.js -whitespace
 *.gif      binary
 *.ico      binary
 *.mp3      binary
+*.woff2    binary
