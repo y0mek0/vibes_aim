@@ -13,8 +13,11 @@ const ok = (label, cond, extra = '') => {
   else console.log(`ok   ${label}`);
 };
 
-// 1. at least five tracks, every file present and web-sized
-ok('at least five tracks', TRACKS.length >= 5, `got ${TRACKS.length}`);
+// 1. exactly four remaining tracks, and every listed file is present and web-sized
+ok('four remaining tracks', TRACKS.length === 4, `got ${TRACKS.length}`);
+ok('removed holiday tracks are not in the playlist', !TRACKS.some(t => t.id === 'merry' || t.id === 'noel'));
+ok('removed holiday audio files are absent',
+  !exists('client/audio/merry-bells-of-speyer.mp3') && !exists('client/audio/noel.mp3'));
 let total = 0;
 for (const t of TRACKS) {
   ok(`track ${t.id} file exists`, exists(`client/audio/${t.file}`));
@@ -41,6 +44,7 @@ ok('music advances on ended', /'ended'/.test(music));
 ok('music has a volume setter', /setVolume/.test(music));
 ok('music has a stop path', /stop\(\)/.test(music));
 ok('music selects a track by index', /select\(/.test(music));
+ok('music has a random track picker', /randomize\(\)[\s\S]*Math\.floor\(Math\.random\(\) \* TRACKS\.length\)/.test(music));
 
 // 4. the game wires it into the Audio settings pane
 const game = read('client/js/game.js');
@@ -48,7 +52,8 @@ const html = read('client/index.html');
 ok('game imports the music module', /from '\.\/fx\/music\.js/.test(game));
 ok('game imports the track list', /TRACKS/.test(game));
 ok('game starts music on load', /startMusic\(\)/.test(game));
-ok('game stops music when a session starts', /stopMusic\(\); \/\/ music is a menu track/.test(game));
+ok('game randomizes the track on every boot', /settings\.musicTrack = music\.randomize\(\);[\s\S]*saveSettings\(\);/.test(game));
+ok('game keeps music running during a session', /Music intentionally continues through the run/.test(game) && !/stopMusic\(\); \/\/ music is a menu track/.test(game));
 ok('game restores music in the menu', /startMusic\(\); \/\/ menu music comes back/.test(game));
 ok('music toggle exists in the Audio pane', /id="s-music-on"/.test(html));
 ok('music volume slider exists in the Audio pane', /id="s-music-vol"/.test(html));

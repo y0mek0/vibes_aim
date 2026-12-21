@@ -3,6 +3,12 @@
 > Forward-looking plan. Source of truth for what we are doing next.
 > Historical record of completed work lives in `CHANGELOG.md`. Failures live in `MISTAKES.md`. Active backlog lives in `TODO.md`.
 
+## Current follow-up — HUD cleanup and randomized music (2026-12-21)
+
+- Remove the bottom-right weapon/ammo/magazine/FPS panel without changing reload, weapon, or aim mechanics.
+- Start each fresh game entry with a randomly selected self-hosted music track; retain the normal manual picker in Audio settings.
+- Release the tested local working tree to the linked Vercel production project after the account session is authenticated.
+
 ## Goal
 
 Browser game where aim hits farm simulated units of real-market assets, while a separate paper-trading terminal uses real stock charts and toy currencies. Aim and trading missions unlock weapons, upgrades, and new markets. No real money, no real ownership, no debt.

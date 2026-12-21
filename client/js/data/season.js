@@ -11,14 +11,14 @@ export const CHRISTMAS_UNTIL = '2027-01-12';
 // Eight classic Christmas colours for the orbs. Random per orb, shared
 // materials, slight emissive glow.
 export const ORB_PALETTE = Object.freeze([
-  { key: 'crimson', color: '#d7263d', glow: '#f6d447' },
-  { key: 'holly',   color: '#1f9d55', glow: '#f6d447' },
-  { key: 'gold',    color: '#f6d447', glow: '#f6d447' },
-  { key: 'silver',  color: '#c9d4dd', glow: '#f6d447' },
-  { key: 'snow',    color: '#f4f1ea', glow: '#f6d447' },
-  { key: 'ice',     color: '#6fc7e8', glow: '#f6d447' },
-  { key: 'berry',   color: '#b8395c', glow: '#f6d447' },
-  { key: 'pine',    color: '#2f7d5c', glow: '#f6d447' },
+  { key: 'crimson', color: '#ff4961', glow: '#ff8a95' },
+  { key: 'holly',   color: '#38d879', glow: '#8affb5' },
+  { key: 'gold',    color: '#ffd95a', glow: '#fff0a8' },
+  { key: 'silver',  color: '#e8f3fb', glow: '#ffffff' },
+  { key: 'snow',    color: '#ffffff', glow: '#ffffff' },
+  { key: 'ice',     color: '#8de7ff', glow: '#c8f6ff' },
+  { key: 'berry',   color: '#f05d83', glow: '#ffb0c4' },
+  { key: 'pine',    color: '#56d99a', glow: '#a6ffd1' },
 ]);
 
 // The seasonal window ends at the end of 12 January 2027 (local time).

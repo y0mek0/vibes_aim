@@ -11,28 +11,15 @@ export function createStats() {
     ttks: [], held: 0, onT: 0,
   };
   const cache = {};
-  let pipCache = '';
   const set = (id, v) => {
     if (cache[id] === v) return;
     cache[id] = v;
     const el = document.getElementById(id);
     if (el) el.textContent = v;
   };
-  // mag pips: rebuilt only when ammo/mag changes (skipped for >30rd mags + knife)
-  const renderPips = extra => {
-    const box = document.getElementById('magpips');
-    if (!box) return;
-    const key = extra.mag + ':' + extra.ammo;
-    if (key === pipCache) return;
-    pipCache = key;
-    if (!extra.mag || extra.mag > 30) { box.innerHTML = ''; return; }
-    let s = '';
-    for (let i = 0; i < extra.mag; i++) s += `<i class="${i < extra.ammo ? 'on' : ''}"></i>`;
-    box.innerHTML = s;
-  };
   return {
     raw,
-    reset() { for (const k of Object.keys(raw)) raw[k] = Array.isArray(raw[k]) ? [] : 0; for (const k of Object.keys(cache)) delete cache[k]; pipCache = ''; },
+    reset() { for (const k of Object.keys(raw)) raw[k] = Array.isArray(raw[k]) ? [] : 0; for (const k of Object.keys(cache)) delete cache[k]; },
     // 80ms render pass — call from setInterval, never from rAF
     render(mode, timeLeft, elapsed, extra = {}) {
       const r = raw;
@@ -50,9 +37,7 @@ export function createStats() {
         : (kps === null ? '—' : kps.toFixed(2)));
       set('st-streak', String(r.streak));
       if (extra.hp !== undefined) set('st-hp', extra.hp);
-      if (extra.ammo !== undefined) set('st-ammo', extra.noReload ? '∞ / ∞' : extra.equipping ? 'EQUIPPING' : extra.reloading ? 'RELOADING' : `${extra.ammo} / ∞`);
       if (extra.range !== undefined) set('st-range', extra.range >= 0 ? extra.range.toFixed(0) + 'm' : '—');
-      renderPips(extra);
     },
     startLoop(mode, ctx) {
       this.stopLoop();

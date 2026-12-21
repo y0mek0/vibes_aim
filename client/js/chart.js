@@ -1,5 +1,5 @@
 // client/js/chart.js — mini chart panel for the floating corner widget.
-// Uses TradingView Lightweight Charts 5.x via the standalone CDN build.
+// Uses the self-hosted TradingView Lightweight Charts 5.x standalone build.
 // "lightweight-charts". Fetches initial candles from /market/candles,
 // updates the latest candle every 1s from /market/quote, and shows a
 // stale label if no fresh tick arrives for STALE_AFTER_MS.
@@ -29,7 +29,7 @@ const RANGE_SECONDS = {
 
 let TV = null;
 let lightweightChartsPromise = null;
-const LIGHTWEIGHT_CHARTS_CDN = 'https://cdn.jsdelivr.net/npm/lightweight-charts@5.2.1/dist/lightweight-charts.standalone.production.js';
+const LIGHTWEIGHT_CHARTS_ASSET = '/vendor/lightweight-charts.js?v=20261221-1';
 
 function loadLightweightCharts() {
   if (TV) return Promise.resolve(TV);
@@ -38,7 +38,7 @@ function loadLightweightCharts() {
       if (typeof window === 'undefined' || typeof document === 'undefined') { resolve(null); return; }
       if (window.LightweightCharts) { TV = window.LightweightCharts; resolve(TV); return; }
       const script = document.createElement('script');
-      script.src = LIGHTWEIGHT_CHARTS_CDN;
+      script.src = LIGHTWEIGHT_CHARTS_ASSET;
       script.async = true;
       script.onload = () => { TV = window.LightweightCharts || null; resolve(TV); };
       script.onerror = () => { console.warn('[vibes] lightweight-charts load failed'); resolve(null); };

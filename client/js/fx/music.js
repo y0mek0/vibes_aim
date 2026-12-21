@@ -2,10 +2,6 @@
 //
 // Tracks are licensed for reuse in games and are hosted in this repository:
 //
-//   merry-bells-of-speyer.mp3 — "The Merry Bells of Speyer", Stellar Brass /
-//     United States Air Force Band of the Rockies. Composition: Ludwig Senfl.
-//     PUBLIC DOMAIN recording.
-//   noel.mp3 — "Noel", Audionautix (Jason Shaw). CC BY 3.0.
 //   wewish-you-a-merry-christmas.mp3 — "We Wish You a Merry Christmas",
 //     Audionautix (Jason Shaw). CC BY 3.0.
 //   jingle-bells.mp3 — "Jingle Bells", Kevin MacLeod. CC BY 3.0.
@@ -19,10 +15,6 @@
 // element starts silent and the first gesture unmutes it.
 
 export const TRACKS = [
-  { id: 'merry', file: 'merry-bells-of-speyer.mp3', title: 'The Merry Bells of Speyer',
-    artist: 'Stellar Brass — US Air Force Band', license: 'Public domain' },
-  { id: 'noel', file: 'noel.mp3', title: 'Noel',
-    artist: 'Audionautix (Jason Shaw)', license: 'CC BY 3.0' },
   { id: 'wewish', file: 'wewish-you-a-merry-christmas.mp3', title: 'We Wish You a Merry Christmas',
     artist: 'Audionautix (Jason Shaw)', license: 'CC BY 3.0' },
   { id: 'jingle', file: 'jingle-bells.mp3', title: 'Jingle Bells',
@@ -49,7 +41,7 @@ function ensure() {
   // streams when playback actually starts, so page load stays light.
   el.preload = 'metadata';
   el.volume = 0;
-  el.addEventListener('ended', () => { next(); });
+  el.addEventListener('ended', () => { music.next(); });
   return el;
 }
 
@@ -104,6 +96,13 @@ export const music = {
     if (typeof trackIndex !== 'number' || !TRACKS[trackIndex]) return;
     index = trackIndex;
     if (wanted) load(TRACKS[index]);
+  },
+
+  // Every fresh game entry begins with a random track. Keeping this here
+  // makes the chosen index available to both playback and the settings UI.
+  randomize() {
+    index = Math.floor(Math.random() * TRACKS.length);
+    return index;
   },
 
   next() {

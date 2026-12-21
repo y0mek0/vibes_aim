@@ -21,11 +21,11 @@ import { createStats, createKillfeed } from './core/stats.js?v=20261116-2';
 import { enhanceCombos, syncCombos } from './ui/combo.js?v=20261013-4';
 import { freshCrosshair, migrateCrosshair, buildCode, parseCode, PRESET_COLORS } from './core/crosshair.js?v=20261013-4';
 import { audio } from './fx/audio.js?v=20261013-4';
-import { music, TRACKS } from './fx/music.js?v=20261215-1';
-import { seasonActive, CHRISTMAS_THEME_ID } from './data/season.js?v=20261215-1';
-import { buildWorld, disposeWorld } from './three/world.js?v=20261215-3';
+import { music, TRACKS } from './fx/music.js?v=20261221-5';
+import { seasonActive, CHRISTMAS_THEME_ID } from './data/season.js?v=20261221-2';
+import { buildWorld, disposeWorld } from './three/world.js?v=20261221-11';
 import { THEMES } from './data/themes.js?v=20261215-1';
-import { createTargets } from './three/targets.js?v=20261215-1';
+import { createTargets } from './three/targets.js?v=20261221-2';
 import { createEffects } from './three/effects.js?v=20261108-1';
 import { getActiveTicker, setActiveTicker, waitForAimRewards } from './aim-bridge.js?v=20261108-1';
 import {
@@ -216,9 +216,7 @@ export function boot() {
     ammo = g.mag; reloading = false; burstLeft = 0; burstCool = 0; adsHeld = false; scoped = false; scopeIdx = 0;
     vy = 0; airH = 0; grounded = true;
     equipT = g.equip; adsZoom = 1; lastShot = 0; // fresh recovery (VALORANT switch-cancel tech)
-    $('reloadbar').style.display = 'none';
     FX.setGunClass(g.cls); FX.setSniperScope(false); $('scope').classList.remove('on'); document.body.classList.toggle('scoped', scoped);
-    $('st-gunname').textContent = `${g.name} · ${g.cls.toUpperCase()} · ${g.mag === Infinity ? '∞' : g.mag} MAG`;
     renderSlots(); renderLoadout();
     if (!silent) audio.reload();
   }
@@ -328,7 +326,6 @@ export function boot() {
   function startReload() {
     if (reloading || gun.mag === Infinity || settings.reload === 'off' || ammo === gun.mag) return;
     reloading = true; reloadT = 0; reloadAmmo0 = ammo; audio.reload();
-    $('reloadbar').style.display = 'block';
   }
   function liveRps() {
     return effectiveRpm(gun, { ads: adsHeld, scoped, spool: spool01() });
@@ -358,7 +355,7 @@ export function boot() {
   function firePull(now, isBurst, useAlt) {
     // Marshal-style per-bullet reload can be interrupted by firing (keeps what's loaded)
     if (reloading) {
-      if (gun.reloadPerBullet) { reloading = false; $('reloadbar').style.display = 'none'; }
+      if (gun.reloadPerBullet) { reloading = false; }
       else return;
     }
     if (equipT > 0) return;
@@ -524,9 +521,9 @@ export function boot() {
   }
 
   // ---------- menu music ----------
-  // One self-hosted loop. It plays in the menu, stops when a session starts,
-  // and comes back when the player returns. Browser autoplay policy means the
-  // track actually becomes audible on the first pointer/key/touch gesture.
+  // One self-hosted loop. It continues through menu and gameplay and keeps
+  // its current position when the player returns. Browser autoplay policy
+  // means the track becomes audible on the first pointer/key/touch gesture.
   function startMusic() {
     if (settings.musicOn === false) return;
     music.setVolume(settings.musicVol);
@@ -555,11 +552,10 @@ export function boot() {
     vy = 0; airH = 0; grounded = true; camH = CAM_STAND;
     timeLeft = sessionDuration; elapsed = 0;
     $('st-mode').textContent = MODE_DEFS[m].name;
-    $('st-gunname').textContent = `${gun.name} · ${gun.cls.toUpperCase()} · ${gun.mag === Infinity ? '∞' : gun.mag} MAG`;
     $('menu').classList.remove('open'); $('results').classList.remove('open'); $('pause').classList.remove('open'); toggleBuy(false);
     document.body.classList.add('playing'); document.body.classList.remove('paused');
     $('countdown').style.display = 'flex'; cdT = 1.4; state = COUNT;
-    stopMusic(); // music is a menu track — the range goes quiet while you play
+    // Music intentionally continues through the run; do not reset or pause it.
     const sf = $('startfade'); // smooth reveal: cover cut, fade out (also masks any first-frame hitch)
     if (sf) {
       sf.style.transition = 'none';
@@ -1251,7 +1247,11 @@ export function boot() {
       o.value = String(i); o.textContent = t.title; o.title = `${t.artist} — ${t.license}`;
       trackSel.append(o);
     });
-    trackSel.value = String(Math.min(settings.musicTrack | 0, TRACKS.length - 1));
+    const maxTrack = TRACKS.length - 1;
+    const selectedTrack = settings.musicTrack | 0;
+    settings.musicTrack = Math.max(0, Math.min(selectedTrack, maxTrack));
+    if (settings.musicTrack !== selectedTrack) saveSettings();
+    trackSel.value = String(settings.musicTrack);
     const credit = $('s-music-credit');
     if (credit) {
       const t = TRACKS[Number(trackSel.value)] || TRACKS[0];
@@ -1360,7 +1360,7 @@ export function boot() {
     fpsN++; fpsT += dt;
     if (fpsT >= 0.5) {
       const fps = Math.round(fpsN / fpsT); fpsAvg = fpsAvg * 0.5 + fps * 0.5;
-      $('st-fps').textContent = fps + ' fps'; $('st-stance').textContent = stance;
+      $('st-stance').textContent = stance;
       W.updateJumbo({ mode: state === PLAYING || state === COUNT ? MODE_DEFS[mode].name : 'STANDBY',
         score: stats.raw.score, kills: stats.raw.kills,
         acc: stats.raw.shots > 0 ? Math.round(100 * stats.raw.hits / stats.raw.shots) + '%' : '—',
@@ -1422,11 +1422,9 @@ export function boot() {
         if (gun.reloadPerBullet) {
           // Marshal: one shell per 0.5 s, keeps partial progress, firing cancels
           ammo = Math.min(gun.mag, reloadAmmo0 + Math.floor(reloadT / gun.reloadPerBullet));
-          $('reloadbar').firstElementChild.style.width = Math.min(100, ammo / gun.mag * 100) + '%';
-          if (ammo >= gun.mag) { reloading = false; $('reloadbar').style.display = 'none'; }
+          if (ammo >= gun.mag) reloading = false;
         } else {
-          $('reloadbar').firstElementChild.style.width = Math.min(100, reloadT / gun.reload * 100) + '%';
-          if (reloadT >= gun.reload) { reloading = false; ammo = gun.mag; $('reloadbar').style.display = 'none'; }
+          if (reloadT >= gun.reload) { reloading = false; ammo = gun.mag; }
         }
       }
       // burst machine: fast intra-burst pops, slow inter-burst cooldown
@@ -1512,6 +1510,8 @@ export function boot() {
 
   // ---------- boot ----------
   adsZoom = 1;
+  settings.musicTrack = music.randomize();
+  saveSettings();
   const bt = $('buildtag'); if (bt) bt.textContent = 'BUILD ' + BUILD;
   applySize(); initUI(); applyCrosshair(); renderLoadout(); renderMenuStats();
   initLoadout(); applySlot(true);

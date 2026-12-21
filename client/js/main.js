@@ -1,4 +1,4 @@
-import { boot } from './game.js?v=20261215-1';
+import { boot } from './game.js?v=20261221-13';
 boot();
 
 // ---- app shell: optional install prompt and desktop-only gate ----

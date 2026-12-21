@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { spawnIntro } from '../core/gunplay.js';
-import { ORB_PALETTE } from '../data/season.js';
+import { ORB_PALETTE } from '../data/season.js?v=20261221-2';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -24,8 +24,8 @@ export function createTargets(scene) {
   const ORB_PALETTE_LOCAL = ORB_PALETTE;
   const paletteMats = ORB_PALETTE_LOCAL.map(p => new THREE.MeshLambertMaterial({
     color: new THREE.Color(p.color),
-    emissive: new THREE.Color(p.color).multiplyScalar(0.42),
-    emissiveIntensity: 0.35,
+    emissive: new THREE.Color(p.color).multiplyScalar(0.5),
+    emissiveIntensity: 0.45,
   }));
   let paletteOn = false;
   function setOrbPalette(on) {
@@ -72,7 +72,7 @@ export function createTargets(scene) {
   const glintMat = new THREE.SpriteMaterial({ map: glintTex, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
   // One shared halo material per palette colour — again no per-orb allocation.
   const paletteGlintMats = ORB_PALETTE.map(p => new THREE.SpriteMaterial({
-    map: glintTex, color: p.glow, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false,
+    map: glintTex, color: p.glow, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false,
   }));
 
   const targets = [];

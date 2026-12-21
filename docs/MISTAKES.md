@@ -2,6 +2,11 @@
 
 > Append-only. Honest record of what was tried, what actually happened, and what to do next time. Failures belong here, not in CHANGELOG.
 
+## Stage 11.16 — Production deployment blocked by expired Vercel login (2026-12-21)
+
+- `vercel --prod --yes` returned `deploy_failed: Not authorized` before a build was started. `vercel whoami` then reported `loggedIn: false` and `login_required` for the linked `aim2stock` project.
+- Lesson: check Vercel authentication before declaring a local release ready to publish. Do not retry against another account or bypass authorization; complete `vercel login` (or provide an authorized `VERCEL_TOKEN`) and then rerun the production deployment plus public smoke checks.
+
 ## Stage 11.12 — Finnhub payload parser initially unwrapped valid trade data (2026-10-05)
 
 - First parser version treated any object with a `data` property as a WebSocket `MessageEvent`. Finnhub's decoded trade payload itself also has `data` — an array of trades — so the unit test for direct decoded payload returned an empty list. The event wrapper must only be unwrapped when `event.data` is a string; otherwise parse the object as the payload. Focused test failed before this correction and passed after it. Lesson: distinguish transport envelopes by the value type, not only a shared property name.

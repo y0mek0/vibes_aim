@@ -2,6 +2,13 @@
 
 > Active backlog. One line per item, with stage number and acceptance criterion. Move to CHANGELOG only when actually done and verified.
 
+## Stage 11.16 — HUD cleanup and randomized music
+
+- [x] Remove the bottom-right weapon/ammo/magazine/FPS HUD panel and its unused rendering path without changing gunplay or reload behavior.
+- [x] Choose a random self-hosted track at every fresh game boot and reflect that selection in Audio settings.
+- [x] Run the full automated suite and browser smoke check. → `npm.cmd test` exit 0 (37 suites); `python tests/visual_smoke.py` exit 0 with no page errors, console errors, failed requests, or 4xx/5xx responses.
+- [ ] Deploy the current local working tree to Vercel production. → blocked until the linked Vercel account completes a new CLI login.
+
 ## Stage 11.15 — Seasonal map dressing and menu music (DONE — 2026-12-15)
 
 - [x] Answer the open design questions for the holiday layer before any code is written. → answered on 2026-12-15: temporary until 12 January 2027, named Christmas, snow lies rather than falls, trees with garlands and presents, decor-only block shifts organised per mode, eight random classic orb colours, Christmas over the ticker accent, bots unchanged, menu-only music with its own slider and toggle, on by default, order music → orbs → the rest.

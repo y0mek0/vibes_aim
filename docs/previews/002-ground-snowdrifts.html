@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIM2STOCK — ground snowdrift study</title>
+<style>
+  :root { color-scheme: dark; --ink:#e8ecec; --muted:#9ba8ac; --line:#303b40; --panel:#151d21; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#11171b; color:var(--ink); font:14px/1.45 Inter,Segoe UI,Arial,sans-serif; }
+  main { width:min(1120px,100%); margin:0 auto; padding:20px 22px 18px; }
+  .eyebrow { color:#9caeb2; font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+  h1 { margin:7px 0 5px; font-size:clamp(22px,3vw,34px); line-height:1.1; font-weight:650; letter-spacing:-.025em; }
+  .sub { margin:0; color:#aeb9bd; max-width:760px; }
+  .stage { position:relative; margin-top:17px; aspect-ratio:16/9; overflow:hidden; border:1px solid #38444a; background:#182126; }
+  canvas { display:block; width:100%; height:100%; }
+  .badge { position:absolute; top:14px; left:15px; padding:7px 9px; border:1px solid #435157; background:rgba(17,23,27,.78); color:#dfe7e8; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+  .caption { position:absolute; right:15px; bottom:13px; color:#b5c0c3; background:rgba(17,23,27,.72); padding:6px 8px; font-size:11px; }
+  .facts { display:flex; flex-wrap:wrap; gap:8px 24px; padding-top:12px; color:#aeb9bd; font-size:12px; }
+  .facts strong { color:#e4e9e9; font-weight:600; }
+  .status { margin-top:11px; color:#8d9ca1; font-size:11px; }
+  @media (max-width:600px) { main {padding:14px 12px} .stage {aspect-ratio:4/3} .caption {left:8px;right:8px;text-align:right} }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">AIM2STOCK / isolated scene study</div>
+  <h1>Сугроб у основания блока</h1>
+  <p class="sub">Проверка лицензированного low-poly сугроба у основания блока: форма на земле, примыкание к препятствию и масштаб с игровой камеры.</p>
+  <div class="stage" id="stage">
+    <div class="badge">concept only · map untouched</div>
+    <div class="caption">Проверь силуэт из игровой камеры</div>
+  </div>
+  <div class="facts">
+    <span><strong>Форма:</strong> ветровой нанос с неровной поверхностью</span>
+    <span><strong>Лицензия:</strong> CC0 1.0 по странице модели</span>
+    <span><strong>Сохранено:</strong> блок, разметка и прострел</span>
+  </div>
+  <div class="status" id="status">Загрузка локального Three.js…</div>
+</main>
+<script type="module">
+import * as THREE from '/client/vendor/three.module.js';
+
+const stage = document.querySelector('#stage');
+const status = document.querySelector('#status');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x182126);
+scene.fog = new THREE.Fog(0x182126, 24, 52);
+const camera = new THREE.PerspectiveCamera(38, 16/9, .1, 100);
+camera.position.set(7.8, 6.3, 9.4);
+camera.lookAt(0, .35, -2.2);
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+window.__scene=scene; window.__camera=camera; window.__renderer=renderer;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xc9dce5, 0x29343a, 1.25));
+const key = new THREE.DirectionalLight(0xfff5e5, 1.35);
+key.position.set(-5, 10, 5); key.castShadow = true;
+key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.left=-12; key.shadow.camera.right=12;
+key.shadow.camera.top=12; key.shadow.camera.bottom=-12;
+scene.add(key);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(34,30), new THREE.MeshLambertMaterial({color:0x333b3d}));
+floor.rotation.x=-Math.PI/2; floor.position.set(0,-.04,-3); floor.receiveShadow=true; scene.add(floor);
+const lineMat = new THREE.MeshBasicMaterial({color:0x8c7952,transparent:true,opacity:.7});
+for (const z of [-7.2, 1.7]) {
+  const stripe = new THREE.Mesh(new THREE.PlaneGeometry(.12,7.8),lineMat);
+  stripe.rotation.x=-Math.PI/2; stripe.position.set(0,.006,z); scene.add(stripe);
+}
+const edgeMat = new THREE.MeshLambertMaterial({color:0x252d30});
+for (const x of [-5.5,5.5]) {
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(.22,.36,23),edgeMat);
+  curb.position.set(x,.18,-3); curb.castShadow=true; curb.receiveShadow=true; scene.add(curb);
+}
+
+// Existing industrial crate silhouette: simple box, unchanged footprint/placement for study.
+const block = new THREE.Group();
+const body = new THREE.Mesh(new THREE.BoxGeometry(2.05,1.65,1.85),new THREE.MeshLambertMaterial({color:0x41494d}));
+body.position.y=.825; body.castShadow=true; body.receiveShadow=true; block.add(body);
+const band = new THREE.Mesh(new THREE.BoxGeometry(2.08,.18,1.88),new THREE.MeshLambertMaterial({color:0x252d31}));
+band.position.y=1.18; band.castShadow=true; block.add(band);
+const seam = new THREE.Mesh(new THREE.BoxGeometry(.05,.18,.018),new THREE.MeshBasicMaterial({color:0x9a7448}));
+seam.position.set(0,1.18,.95); block.add(seam);
+block.position.set(-.45,0,-3.2); block.rotation.y=-.08; scene.add(block);
+
+async function loadSnowbank() {
+  const response=await fetch('./assets/cc0-snowbank-drift.glb');
+  if(!response.ok) throw new Error(`Snowbank GLB ${response.status}`);
+  const buffer=await response.arrayBuffer();
+  const view=new DataView(buffer);
+  if(view.getUint32(0,true)!==0x46546c67) throw new Error('Not a GLB file');
+  const jsonLength=view.getUint32(12,true);
+  const gltf=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,jsonLength)));
+  const binHeader=20+jsonLength;
+  const binLength=view.getUint32(binHeader,true);
+  const binStart=binHeader+8;
+  const primitive=gltf.meshes[0].primitives[0];
+  const accessor=gltf.accessors[primitive.attributes.POSITION];
+  const bufferView=gltf.bufferViews[accessor.bufferView];
+  const packed=new Int16Array(buffer,binStart+bufferView.byteOffset,bufferView.byteLength/2);
+  const interleaved=new THREE.InterleavedBuffer(packed,bufferView.byteStride/2);
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.InterleavedBufferAttribute(interleaved,3,0,true));
+  geometry.setAttribute('normal',new THREE.InterleavedBufferAttribute(interleaved,3,4,true));
+  geometry.computeBoundingBox();
+  const material=new THREE.MeshLambertMaterial({color:0xd4e1e6,flatShading:false});
+  const node=gltf.nodes[1];
+  const makeCopy=(x,z,scale,rotation)=>{
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.y=node.translation[1]; mesh.scale.setScalar(node.scale[0]);
+    mesh.castShadow=true; mesh.receiveShadow=true;
+    const root=new THREE.Group(); root.add(mesh);
+    root.position.set(x,0,z); root.rotation.y=rotation; root.scale.setScalar(scale);
+    scene.add(root); return root;
+  };
+  // One main bank touches the block; the smaller bank overlaps its tail to form one drift field.
+  makeCopy(.68,-2.85,1.16,-.16);
+  makeCopy(-1.12,-2.48,.68,.28);
+  status.textContent=`CC0 snowbank loaded · ${Math.round(binLength/1024)} KB · preview only`;
+}
+loadSnowbank().catch(error=>{ status.textContent=`Snowbank preview failed: ${error.message}`; console.error(error); });
+
+const grid=new THREE.GridHelper(34,34,0x596366,0x41494b); grid.position.set(0,.005,-3); grid.material.transparent=true; grid.material.opacity=.22; scene.add(grid);
+
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+function draw(){ renderer.render(scene,camera); requestAnimationFrame(draw); }
+draw();
+status.textContent='Local Three.js · one static 3D ground-drift study · no game files changed';
+</script>
+</body>
+</html>

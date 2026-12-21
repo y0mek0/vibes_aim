@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIM2STOCK — snow cap study</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    color: #e5e8e9;
+    background: #101519;
+    font: 14px/1.45 "Segoe UI", Arial, sans-serif;
+    padding: 30px;
+  }
+  main { max-width: 1120px; margin: 0 auto; }
+  header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+  .eyebrow { color: #aebbc1; font: 11px/1.3 Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; }
+  h1 { margin: 7px 0 0; color: #f2f3f1; font-size: clamp(22px, 3vw, 32px); font-weight: 650; letter-spacing: -.035em; }
+  .note { max-width: 380px; color: #9da9ae; font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .card { overflow: hidden; border: 1px solid #303a3e; background: #181f23; transition: border-color .16s ease, transform .16s ease; }
+  .card:hover { border-color: #68777d; transform: translateY(-2px); }
+  .card.selected { border-color: #d2b95b; box-shadow: inset 0 0 0 1px #d2b95b; }
+  .art { display: block; width: 100%; height: auto; background: #20282c; }
+  .copy { padding: 15px 16px 16px; }
+  .label { display: flex; align-items: center; gap: 9px; margin: 0 0 7px; color: #f0f1ee; font: 12px Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .number { color: #d2b95b; font-size: 10px; }
+  p { margin: 0; color: #aab4b8; font-size: 12px; }
+  .tag { display: inline-block; margin-top: 13px; border: 1px solid #39454a; padding: 4px 7px; color: #849297; font: 10px Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; }
+  footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 17px; padding-top: 12px; border-top: 1px solid #293237; color: #849196; font: 11px Consolas, monospace; }
+  @media (max-width: 760px) { body { padding: 18px; } header { display: block; } .note { margin-top: 12px; } .grid { grid-template-columns: 1fr; } footer { display: block; } footer span { display: block; margin-top: 5px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">AIM2STOCK / isolated asset preview</div>
+      <h1>Кучки снега для дальнего плана</h1>
+    </div>
+    <p class="note">Снег заметно крупнее, чтобы читался из игровой камеры. Блок и его место не меняются.</p>
+  </header>
+  <section class="grid" aria-label="Варианты снежной шапки">
+    <article class="card selected" tabindex="0" aria-label="Выбрать широкий низкий сугроб">
+      <svg class="art" viewBox="0 0 360 270" role="img" aria-label="Широкая заметная куча снега на промышленном блоке">
+        <defs>
+          <linearGradient id="bg1" x2="0" y2="1"><stop stop-color="#273237"/><stop offset="1" stop-color="#1a2226"/></linearGradient>
+          <linearGradient id="top1" x2=".15" y2="1"><stop stop-color="#687277"/><stop offset="1" stop-color="#414a4e"/></linearGradient>
+          <linearGradient id="snow1" x2="0" y2="1"><stop stop-color="#e2e8e8"/><stop offset="1" stop-color="#aebbc0"/></linearGradient>
+          <pattern id="grain1" width="19" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".7" fill="#a7b1b3" opacity=".18"/><circle cx="13" cy="12" r=".55" fill="#d0d6d5" opacity=".13"/></pattern>
+        </defs>
+        <rect width="360" height="270" fill="url(#bg1)"/>
+        <path d="M0 208 180 157 360 211v59H0Z" fill="#141a1d"/>
+        <ellipse cx="183" cy="206" rx="126" ry="20" fill="#090d0f" opacity=".56"/>
+        <path d="m72 117 115-41 104 38-112 43Z" fill="url(#top1)" stroke="#818b8d" stroke-opacity=".5"/>
+        <path d="m72 117 107 40v71L72 187Z" fill="#30393d" stroke="#566166" stroke-opacity=".5"/>
+        <path d="m179 157 112-43v73l-112 41Z" fill="#242d31" stroke="#4e595e" stroke-opacity=".55"/>
+        <path d="m83 119 105-37 93 33-103 37Z" fill="url(#grain1)" opacity=".72"/>
+        <path d="M78 116c8-7 18-9 29-11 2-9 10-15 21-13 7-12 19-16 31-10 9-12 24-13 34-3 9-10 24-7 30 4 12-5 24 0 28 11 13-1 24 5 28 14l18 7-10 8-19-2-14 8-20-4-15 10-20-6-14 9-19-7-18 7-16-9-15 5-13-9-13 2-12-8-12 3Z" fill="url(#snow1)" stroke="#edf1ef" stroke-width="1.5"/>
+        <path d="m89 120 24 4 17 8 19-4 18 8 20-6 17 8 19-7 19 7 20-9 14 1-14 8-20-4-15 10-20-6-14 9-19-7-18 7-16-9-15 5-13-9-13 2-12-8Z" fill="#9aa9ae" opacity=".68"/>
+        <path d="M96 108c10-7 22-9 32-8 7-13 19-16 31-10 9-12 24-13 34-3 9-10 24-7 30 4 12-5 23 0 27 11" fill="none" stroke="#f4f6f3" stroke-width="2" opacity=".8"/>
+        <path d="M75 174 175 211v9L75 183Z" fill="#465156" opacity=".58"/>
+        <path d="M107 133 107 189M137 144v55M211 145v56M251 130v62" stroke="#111719" stroke-opacity=".4"/>
+        <path d="M112 111l7-2M152 91l6 1M185 85l5 1M234 103l7 2" stroke="#f6f7f4" stroke-width="2.5" opacity=".75"/>
+        <circle cx="91" cy="125" r="2" fill="#d1b64e"/><circle cx="273" cy="119" r="2" fill="#d1b64e"/>
+        <text x="18" y="28" fill="#89969b" font-size="10" font-family="Consolas,monospace" letter-spacing="2">EXISTING CONCRETE / SAME FOOTPRINT</text>
+      </svg>
+      <div class="copy"><h2 class="label"><span class="number">01</span> Широкий низкий сугроб</h2><p>Большая площадь, но невысокий профиль; издалека читается на верхней грани.</p><span class="tag">силуэт блока почти открыт</span></div>
+    </article>
+    <article class="card" tabindex="0" aria-label="Выбрать несколько крупных снежных куч">
+      <svg class="art" viewBox="0 0 360 270" role="img" aria-label="Несколько крупных округлых куч снега на промышленном блоке">
+        <defs>
+          <linearGradient id="bg2" x2="0" y2="1"><stop stop-color="#273237"/><stop offset="1" stop-color="#1a2226"/></linearGradient>
+          <linearGradient id="top2" x2=".15" y2="1"><stop stop-color="#687277"/><stop offset="1" stop-color="#414a4e"/></linearGradient>
+          <linearGradient id="snow2" x2="0" y2="1"><stop stop-color="#e8eded"/><stop offset="1" stop-color="#aab8bd"/></linearGradient>
+        </defs>
+        <rect width="360" height="270" fill="url(#bg2)"/><path d="M0 208 180 157 360 211v59H0Z" fill="#141a1d"/>
+        <ellipse cx="183" cy="206" rx="126" ry="20" fill="#090d0f" opacity=".56"/>
+        <path d="m72 117 115-41 104 38-112 43Z" fill="url(#top2)" stroke="#818b8d" stroke-opacity=".5"/>
+        <path d="m72 117 107 40v71L72 187Z" fill="#30393d" stroke="#566166" stroke-opacity=".5"/>
+        <path d="m179 157 112-43v73l-112 41Z" fill="#242d31" stroke="#4e595e" stroke-opacity=".55"/>
+        <path d="M77 116c4-8 12-11 20-10 1-12 9-20 21-18 5-14 18-18 30-10 7-14 23-16 33-6 8-12 24-11 31 1 13-8 28-2 30 12 12-3 24 4 24 15 11-1 21 5 22 12l17 6-10 9-20-4-13 11-20-5-16 10-19-7-15 10-19-7-16 8-18-9-15 5-15-10-14 3-12-9-12 4-12-8Z" fill="url(#snow2)" stroke="#e8eeee" stroke-width="1.5"/>
+        <path d="M99 110c4-11 13-15 22-14 4-12 15-14 24-8 5-11 18-13 26-5 7-8 18-7 24 2 10-4 18 0 21 8" fill="none" stroke="#f4f6f5" stroke-width="2.5" opacity=".85"/>
+        <path d="m108 113 10-4 8 5-5 8-11 1Zm47-19 12-5 10 7-4 9-13 1Zm49 7 10-3 9 6-5 9-12-1Zm37 15 12-3 10 7-5 8-13-2Z" fill="#c6d2d5" opacity=".8"/>
+        <path d="M75 174 175 211v9L75 183Z" fill="#465156" opacity=".58"/>
+        <path d="M107 133 107 189M137 144v55M211 145v56M251 130v62" stroke="#111719" stroke-opacity=".4"/>
+        <path d="M92 123h7m42 12h5m86 3h7" stroke="#d9c15c" stroke-width="2" opacity=".8"/>
+        <text x="18" y="28" fill="#89969b" font-size="10" font-family="Consolas,monospace" letter-spacing="2">EXISTING CONCRETE / SAME FOOTPRINT</text>
+      </svg>
+      <div class="copy"><h2 class="label"><span class="number">02</span> Группа крупных куч</h2><p>Несколько объёмов с разной высотой, чтобы не превратить верх блока в плоский пласт.</p><span class="tag">самая читаемая издали</span></div>
+    </article>
+    <article class="card" tabindex="0" aria-label="Выбрать большую кучу у края">
+      <svg class="art" viewBox="0 0 360 270" role="img" aria-label="Большая куча снега с краевым свесом на промышленном блоке">
+        <defs>
+          <linearGradient id="bg3" x2="0" y2="1"><stop stop-color="#273237"/><stop offset="1" stop-color="#1a2226"/></linearGradient>
+          <linearGradient id="top3" x2=".15" y2="1"><stop stop-color="#687277"/><stop offset="1" stop-color="#414a4e"/></linearGradient>
+          <linearGradient id="snow3" x2="0" y2="1"><stop stop-color="#e5ebeb"/><stop offset="1" stop-color="#a9b8bd"/></linearGradient>
+        </defs>
+        <rect width="360" height="270" fill="url(#bg3)"/><path d="M0 208 180 157 360 211v59H0Z" fill="#141a1d"/>
+        <ellipse cx="183" cy="206" rx="126" ry="20" fill="#090d0f" opacity=".56"/>
+        <path d="m72 117 115-41 104 38-112 43Z" fill="url(#top3)" stroke="#818b8d" stroke-opacity=".5"/>
+        <path d="m72 117 107 40v71L72 187Z" fill="#30393d" stroke="#566166" stroke-opacity=".5"/>
+        <path d="m179 157 112-43v73l-112 41Z" fill="#242d31" stroke="#4e595e" stroke-opacity=".55"/>
+        <path d="M135 100c1-12 11-20 23-18 4-14 18-21 31-14 7-15 24-18 35-7 9-13 26-13 34 1 13-6 26 2 26 15 12-2 23 5 23 16 10 1 18 8 17 16l12 6-6 10-14-2-8 9-15-4-10 10-18-6-14 11-19-8-15 10-19-10-17 7-15-10-15 4-14-9-14 2-11-9-9 2-8-8Z" fill="url(#snow3)" stroke="#edf1ef" stroke-width="1.5"/>
+        <path d="M161 92c5-12 15-16 25-13 6-11 19-13 28-6 8-11 21-11 28-1 8-9 21-8 26 3 10-2 17 4 18 12" fill="none" stroke="#f5f7f5" stroke-width="2.6" opacity=".85"/>
+        <path d="m250 116 22 2 16 9-5 12-12-3-7 7-13-5Z" fill="#c5d0d2"/>
+        <path d="m272 135 9 2 2 13-7 7-6-9Z" fill="#b4c1c4"/>
+        <path d="M75 174 175 211v9L75 183Z" fill="#465156" opacity=".58"/>
+        <path d="M107 133 107 189M137 144v55M211 145v56M251 130v62" stroke="#111719" stroke-opacity=".4"/>
+        <path d="M90 124h8m45 13h5m62 16h8" stroke="#d9c15c" stroke-width="2" opacity=".8"/>
+        <text x="18" y="28" fill="#89969b" font-size="10" font-family="Consolas,monospace" letter-spacing="2">EXISTING CONCRETE / SAME FOOTPRINT</text>
+      </svg>
+      <div class="copy"><h2 class="label"><span class="number">03</span> Большая крайовая куча</h2><p>Самый высокий профиль, но свес остаётся на одном краю и не закрывает весь блок.</p><span class="tag">максимальный силуэт</span></div>
+    </article>
+  </section>
+  <footer><span>CONCEPT ONLY · ИГРОВАЯ КАРТА НЕ ИЗМЕНЯЛАСЬ</span><span>Нажми на вариант, чтобы отметить выбор</span></footer>
+</main>
+<script>
+  document.querySelectorAll('.card').forEach(card => {
+    const select = () => {
+      document.querySelectorAll('.card').forEach(item => item.classList.remove('selected'));
+      card.classList.add('selected');
+    };
+    card.addEventListener('click', select);
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(); }
+    });
+  });
+</script>
+</body>
+</html>

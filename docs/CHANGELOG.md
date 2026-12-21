@@ -2,6 +2,14 @@
 
 > Append-only. Each entry must cite real test output or evidence. No "done" without a command, exit code, file path, or screenshot.
 
+## Stage 11.16 — HUD cleanup and randomized music (2026-12-21)
+
+- Removed the bottom-right weapon/ammo/magazine/FPS HUD markup and its CSS/rendering path. Weapon switching, reload timing, ballistics, and aim mechanics are unchanged.
+- Added `music.randomize()` and invoke it at every fresh game boot; the selected track remains visible and manually editable in the Audio settings pane.
+- Updated ESM and CSS cache-busting versions so the removed HUD cannot persist from immutable production asset caches.
+- Evidence: `npm.cmd test` exit 0 (all 37 suites, including DOM, visual, and music contracts); `python tests/visual_smoke.py` exit 0 with zero browser page/console/request errors and no app/static 4xx/5xx responses.
+- Production deploy is pending a renewed Vercel CLI login; it was not falsely recorded as deployed.
+
 ## Stage 0 — Repo skeleton + 4-doc log + log skill (2026-10-04)
 
 - Files created in `C:\Users\azi\Documents\prro_grams\aim2stock`:

@@ -21,9 +21,9 @@ for (const p of ORB_PALETTE) {
   ok(`palette ${p.key} glow`, HEX.test(p.glow), p.glow);
 }
 ok('palette keys are unique', new Set(ORB_PALETTE.map(p => p.key)).size === ORB_PALETTE.length);
-ok('palette has a red', ORB_PALETTE.some(p => p.color.toLowerCase() === '#d7263d'));
-ok('palette has a green', ORB_PALETTE.some(p => p.color.toLowerCase() === '#1f9d55'));
-ok('palette has a gold', ORB_PALETTE.some(p => p.color.toLowerCase() === '#f6d447'));
+ok('palette has a red', ORB_PALETTE.some(p => p.color.toLowerCase() === '#ff4961'));
+ok('palette has a green', ORB_PALETTE.some(p => p.color.toLowerCase() === '#38d879'));
+ok('palette has a gold', ORB_PALETTE.some(p => p.color.toLowerCase() === '#ffd95a'));
 
 // 2. the window: open now, closed after 12 January 2027
 ok('season is open today', seasonActive());
@@ -44,7 +44,7 @@ ok('game turns the orb palette on', /T\.setOrbPalette\(true\)/.test(game));
 ok('game switches the per-mode decor', /W\.setMode\?\.\(m\)/.test(game));
 
 const targets = read('client/js/three/targets.js');
-ok('targets import the shared palette', /import \{ ORB_PALETTE \} from '\.\.\/data\/season\.js'/.test(targets));
+ok('targets import the shared palette', /import \{ ORB_PALETTE \} from '\.\.\/data\/season\.js(?:\?[^']+)?'/.test(targets));
 ok('targets build shared palette materials', /paletteMats = ORB_PALETTE_LOCAL\.map/.test(targets));
 ok('targets expose the palette switch', /setOrbPalette/.test(targets));
 
