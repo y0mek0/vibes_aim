@@ -8,7 +8,7 @@
 - Added `music.randomize()` and invoke it at every fresh game boot; the selected track remains visible and manually editable in the Audio settings pane.
 - Updated ESM and CSS cache-busting versions so the removed HUD cannot persist from immutable production asset caches.
 - Evidence: `npm.cmd test` exit 0 (all 37 suites, including DOM, visual, and music contracts); `python tests/visual_smoke.py` exit 0 with zero browser page/console/request errors and no app/static 4xx/5xx responses.
-- Production deploy is pending a renewed Vercel CLI login; it was not falsely recorded as deployed.
+- GitHub push `f680164` triggered a successful Vercel `aim2stock` production deployment. The follow-up CI cache-version assertion fix was retested locally with `npm.cmd test` exit 0 and released through the same GitHub → Vercel path.
 
 ## Stage 0 — Repo skeleton + 4-doc log + log skill (2026-10-04)
 

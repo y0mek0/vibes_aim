@@ -7,7 +7,7 @@
 - [x] Remove the bottom-right weapon/ammo/magazine/FPS HUD panel and its unused rendering path without changing gunplay or reload behavior.
 - [x] Choose a random self-hosted track at every fresh game boot and reflect that selection in Audio settings.
 - [x] Run the full automated suite and browser smoke check. → `npm.cmd test` exit 0 (37 suites); `python tests/visual_smoke.py` exit 0 with no page errors, console errors, failed requests, or 4xx/5xx responses.
-- [ ] Deploy the current local working tree to Vercel production. → blocked until the linked Vercel account completes a new CLI login.
+- [x] Deploy the current local working tree to Vercel production. → GitHub push `f680164` triggered a successful Vercel `aim2stock` deployment; the CI cache-version check was fixed and released in the follow-up commit.
 
 ## Stage 11.15 — Seasonal map dressing and menu music (DONE — 2026-12-15)
 

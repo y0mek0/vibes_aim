@@ -7,6 +7,11 @@
 - `vercel --prod --yes` returned `deploy_failed: Not authorized` before a build was started. `vercel whoami` then reported `loggedIn: false` and `login_required` for the linked `aim2stock` project.
 - Lesson: check Vercel authentication before declaring a local release ready to publish. Do not retry against another account or bypass authorization; complete `vercel login` (or provide an authorized `VERCEL_TOKEN`) and then rerun the production deployment plus public smoke checks.
 
+## Stage 11.16 — Cache-version test was too specific (2026-12-21)
+
+- GitHub Actions caught that `tests/rank-runtime.test.mjs` required the old literal `style.css?v=20261215-*` after the CSS cache-busting version was correctly advanced. The runtime change was valid, but the CI check failed on both Linux and Windows.
+- Fix: test the versioned URL format (`YYYYMMDD-N`) rather than one historical date. The full local `npm.cmd test` suite then passed before the corrective push.
+
 ## Stage 11.12 — Finnhub payload parser initially unwrapped valid trade data (2026-10-05)
 
 - First parser version treated any object with a `data` property as a WebSocket `MessageEvent`. Finnhub's decoded trade payload itself also has `data` — an array of trades — so the unit test for direct decoded payload returned an empty list. The event wrapper must only be unwrapped when `event.data` is a string; otherwise parse the object as the payload. Focused test failed before this correction and passed after it. Lesson: distinguish transport envelopes by the value type, not only a shared property name.

@@ -7,7 +7,7 @@
 
 - Remove the bottom-right weapon/ammo/magazine/FPS panel without changing reload, weapon, or aim mechanics.
 - Start each fresh game entry with a randomly selected self-hosted music track; retain the normal manual picker in Audio settings.
-- Release the tested local working tree to the linked Vercel production project after the account session is authenticated.
+- Release the tested local working tree to the linked Vercel production project through the GitHub `main` branch.
 
 ## Goal
 
